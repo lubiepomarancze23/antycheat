@@ -1,0 +1,16 @@
+name: AntyCheat
+version: '1.0'
+main: pl.antycheat.AntyCheat
+api-version: '1.21.4'
+commands:
+  antycheat:
+    description: Zarzadzanie antycheatem
+    aliases: [ac]
+    permission: antycheat.admin
+permissions:
+  antycheat.admin:
+    default: op
+  antycheat.alerts:
+    default: op
+  antycheat.bypass:
+    default: false
