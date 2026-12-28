@@ -8,6 +8,8 @@ checks:
   autoclicker: true
   hitbox: true
   wall: true
+  scaffold: true
+  nuker: true
 kick:
   enabled: true
   violations: 30

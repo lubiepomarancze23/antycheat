@@ -14,6 +14,9 @@ public class PlayerData {
     final ArrayDeque<Long> attacks = new ArrayDeque<>();
     double vl;
     long frozenUntil;
+    double lastDy;
+    int gravBuffer, scaffoldBuffer, nukerBuffer;
+    final ArrayDeque<Long> places = new ArrayDeque<>(), breaks = new ArrayDeque<>();
     final ArrayDeque<org.bukkit.util.BoundingBox> history = new ArrayDeque<>(); // pozycje z ostatnich tickow
 
     void grace(long ms) {
@@ -22,7 +25,8 @@ public class PlayerData {
     }
 
     void resetMovement() {
-        airTicks = flyBuffer = speedBuffer = jesusBuffer = 0;
+        airTicks = flyBuffer = speedBuffer = jesusBuffer = gravBuffer = 0;
+        lastDy = 0;
         fallDistance = avgSpeed = 0;
     }
 }

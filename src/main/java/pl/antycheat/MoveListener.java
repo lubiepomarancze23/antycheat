@@ -83,6 +83,7 @@ public class MoveListener implements Listener {
         if (ground) {
             d.airTicks = 0;
             d.flyBuffer = 0;
+            d.gravBuffer = 0;
         } else {
             d.airTicks++;
             if (plugin.active(p, Check.FLY)) {
@@ -93,15 +94,23 @@ public class MoveListener implements Listener {
                         && !p.hasPotionEffect(PotionEffectType.SLOW_FALLING);
                 if (tooHigh || hover) d.flyBuffer++;
                 else d.flyBuffer = Math.max(0, d.flyBuffer - 1);
-                if (d.flyBuffer > 3) {
+                // spadanie musi przyspieszac jak w grze (grawitacja)
+                boolean noGravity = d.airTicks > 3 && dy > (d.lastDy - 0.08) * 0.98 + 0.03
+                        && !p.hasPotionEffect(PotionEffectType.SLOW_FALLING);
+                if (noGravity) d.gravBuffer++;
+                else d.gravBuffer = Math.max(0, d.gravBuffer - 1);
+                if (d.flyBuffer > 3 || d.gravBuffer > 4) {
+                    d.gravBuffer = 0;
                     plugin.flag(p, Check.FLY, "w powietrzu " + d.airTicks + " tickow");
                     d.flyBuffer = 0;
-                    d.frozenUntil = System.currentTimeMillis() + 3000;
+                    d.frozenUntil = System.currentTimeMillis() + 5000;
                     down = groundBelow(to);
                     setback = true;
                 }
             }
         }
+
+        d.lastDy = dy;
 
         // --- NOFALL ---
         if (!ground && dy < 0) {

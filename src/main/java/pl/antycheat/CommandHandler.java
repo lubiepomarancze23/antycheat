@@ -31,7 +31,7 @@ public class CommandHandler implements TabExecutor, Listener {
         }
         if (a.length == 0 && s instanceof Player p) {
             Menu menu = new Menu();
-            menu.inv = Bukkit.createInventory(menu, 9, Component.text("AntyCheat"));
+            menu.inv = Bukkit.createInventory(menu, 18, Component.text("AntyCheat"));
             draw(menu.inv);
             p.openInventory(menu.inv);
         } else if (a.length == 0 || a[0].equalsIgnoreCase("list")) {

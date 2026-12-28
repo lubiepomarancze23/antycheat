@@ -15,6 +15,7 @@ public class AntyCheat extends JavaPlugin {
         saveDefaultConfig();
         getServer().getPluginManager().registerEvents(new MoveListener(this), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
+        getServer().getPluginManager().registerEvents(new BlockListener(this), this);
         CommandHandler cmd = new CommandHandler(this);
         getCommand("antycheat").setExecutor(cmd);
         getCommand("antycheat").setTabCompleter(cmd);
