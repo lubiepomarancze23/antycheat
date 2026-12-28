@@ -4,6 +4,7 @@ import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -29,9 +30,16 @@ public class BlockListener implements Listener {
         int rate = perSecond(d.places);
         Block placed = e.getBlockPlaced();
         boolean underFeet = placed.getY() < p.getLocation().getY() - 0.5;
+        Block against = e.getBlockAgainst();
+        BlockFace face = against.getFace(placed); // ktora sciane kliknal
+        boolean bridging = underFeet && face != null && face.getModY() == 0;
+        int bridgeRate = bridging ? perSecond(d.bridge) : 0;
         String reason = null;
-        if (rate > 14) reason = rate + " blokow na sekunde";
-        else if (!looksAt(p, e.getBlockAgainst(), 0.2) && !looksAt(p, placed, 0.2)) reason = "stawia bez patrzenia";
+        if (bridging && p.isSprinting()) reason = "budowanie w sprincie";
+        else if (bridgeRate > 7) reason = "za szybki most (" + bridgeRate + "/s)";
+        else if (face != null && !faceVisible(p, against, face)) reason = "klika niewidoczna sciane bloku";
+        else if (rate > 14) reason = rate + " blokow na sekunde";
+        else if (!looksAt(p, against, 0.1)) reason = "stawia bez patrzenia";
         else if (underFeet && p.getLocation().getPitch() < 30) reason = "budowanie pod soba bez patrzenia w dol";
 
         if (reason == null) {
@@ -40,7 +48,10 @@ public class BlockListener implements Listener {
         }
         e.setCancelled(true);
         d.scaffoldBuffer = Math.min(8, d.scaffoldBuffer + 2);
-        if (d.scaffoldBuffer >= 4) plugin.flag(p, Check.SCAFFOLD, reason);
+        if (d.scaffoldBuffer >= 4) {
+            plugin.flag(p, Check.SCAFFOLD, reason);
+            d.frozenUntil = System.currentTimeMillis() + 2000; // nie moze isc ani stawiac
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -67,6 +78,19 @@ public class BlockListener implements Listener {
         e.setCancelled(true);
         d.nukerBuffer = Math.min(8, d.nukerBuffer + 2);
         if (d.nukerBuffer >= 4) plugin.flag(p, Check.NUKER, reason);
+    }
+
+    // sciane widac tylko, gdy oczy sa po jej zewnetrznej stronie
+    private boolean faceVisible(Player p, Block b, BlockFace face) {
+        var eye = p.getEyeLocation();
+        return switch (face) {
+            case NORTH -> eye.getZ() < b.getZ() + 0.03;
+            case SOUTH -> eye.getZ() > b.getZ() + 0.97;
+            case WEST -> eye.getX() < b.getX() + 0.03;
+            case EAST -> eye.getX() > b.getX() + 0.97;
+            case UP -> eye.getY() > b.getY() + 0.45; // polbloki sa nizsze
+            default -> true;
+        };
     }
 
     private int perSecond(ArrayDeque<Long> times) {
