@@ -19,6 +19,13 @@ public class AntyCheat extends JavaPlugin {
         getCommand("antycheat").setExecutor(cmd);
         getCommand("antycheat").setTabCompleter(cmd);
         getServer().getPluginManager().registerEvents(cmd, this);
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                PlayerData d = data(p);
+                d.history.addLast(p.getBoundingBox());
+                if (d.history.size() > 15) d.history.removeFirst();
+            }
+        }, 1L, 1L);
         // co 5 sekund punkty naruszen spadaja
         Bukkit.getScheduler().runTaskTimer(this,
                 () -> players.values().forEach(d -> d.vl = Math.max(0, d.vl - 1)), 100L, 100L);

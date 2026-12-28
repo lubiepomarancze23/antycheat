@@ -6,6 +6,8 @@ checks:
   reach: true
   killaura: true
   autoclicker: true
+  hitbox: true
+  wall: true
 kick:
   enabled: true
   violations: 30

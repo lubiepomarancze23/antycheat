@@ -29,6 +29,17 @@ public class MoveListener implements Listener {
         double h = Math.hypot(dx, dz);
         if (h == 0 && dy == 0) return; // sam obrot glowa
 
+        // zamrozony: moze tylko sie obracac i spadac
+        if (System.currentTimeMillis() < d.frozenUntil) {
+            if (h > 0 || dy > 0) {
+                Location hold = new Location(from.getWorld(), from.getX(), Math.min(from.getY(), to.getY()),
+                        from.getZ(), to.getYaw(), to.getPitch());
+                d.setbackTarget = hold;
+                e.setTo(hold);
+            }
+            return;
+        }
+
         if (exempt(p)) {
             d.resetMovement();
             d.safe = to.clone();
@@ -49,6 +60,7 @@ public class MoveListener implements Listener {
         }
 
         boolean setback = false;
+        Location down = null;
 
         // --- SPEED ---
         if (plugin.active(p, Check.SPEED)) {
@@ -62,6 +74,7 @@ public class MoveListener implements Listener {
             if (d.speedBuffer > 20) {
                 plugin.flag(p, Check.SPEED, String.format("%.2f/tick", h));
                 d.speedBuffer = 12;
+                d.frozenUntil = System.currentTimeMillis() + 1000;
                 setback = true;
             }
         }
@@ -74,14 +87,17 @@ public class MoveListener implements Listener {
             d.airTicks++;
             if (plugin.active(p, Check.FLY)) {
                 double rise = to.getY() - d.safe.getY();
-                double maxRise = 1.5 + level(p, PotionEffectType.JUMP_BOOST) * 1.0;
-                boolean tooHigh = dy > 0 && d.airTicks > 6 && rise > maxRise;
-                boolean hover = d.airTicks > 20 && dy > -0.08;
+                int jump = level(p, PotionEffectType.JUMP_BOOST);
+                boolean tooHigh = dy > 0 && d.airTicks > 5 && rise > 1.4 + jump;
+                boolean hover = d.airTicks > 12 + 3 * jump && dy > -0.2
+                        && !p.hasPotionEffect(PotionEffectType.SLOW_FALLING);
                 if (tooHigh || hover) d.flyBuffer++;
                 else d.flyBuffer = Math.max(0, d.flyBuffer - 1);
-                if (d.flyBuffer > 6) {
+                if (d.flyBuffer > 3) {
                     plugin.flag(p, Check.FLY, "w powietrzu " + d.airTicks + " tickow");
-                    d.flyBuffer = 3;
+                    d.flyBuffer = 0;
+                    d.frozenUntil = System.currentTimeMillis() + 3000;
+                    down = groundBelow(to);
                     setback = true;
                 }
             }
@@ -109,7 +125,8 @@ public class MoveListener implements Listener {
         }
 
         if (setback) {
-            Location back = d.safe.clone();
+            Location back = down != null ? down : d.safe.clone();
+            p.setFallDistance(0);
             back.setYaw(to.getYaw());
             back.setPitch(to.getPitch());
             d.setbackTarget = back;
@@ -119,6 +136,16 @@ public class MoveListener implements Listener {
         } else if (ground && d.speedBuffer == 0) {
             d.safe = to.clone();
         }
+    }
+
+    // ziemia prosto pod graczem, null jesli pod nim jest pustka
+    private Location groundBelow(Location from) {
+        var hit = from.getWorld().rayTraceBlocks(from, new org.bukkit.util.Vector(0, -1, 0), 320,
+                FluidCollisionMode.ALWAYS, true);
+        if (hit == null) return null;
+        Location l = from.clone();
+        l.setY(hit.getHitPosition().getY());
+        return l;
     }
 
     private void checkFall(Player p, PlayerData d, double fall, Location land) {
@@ -219,6 +246,8 @@ public class MoveListener implements Listener {
         d.setbackTarget = null;
         if (t != null && t.getWorld() == e.getTo().getWorld() && t.distanceSquared(e.getTo()) < 0.01) return;
         d.safe = e.getTo().clone();
+        d.frozenUntil = 0;
+        d.history.clear();
         d.grace(2000);
     }
 
@@ -226,6 +255,7 @@ public class MoveListener implements Listener {
     @EventHandler public void onRespawn(PlayerRespawnEvent e) {
         PlayerData d = plugin.data(e.getPlayer());
         d.safe = null;
+        d.frozenUntil = 0;
         d.grace(3000);
     }
     @EventHandler public void onMode(PlayerGameModeChangeEvent e) { plugin.data(e.getPlayer()).grace(3000); }

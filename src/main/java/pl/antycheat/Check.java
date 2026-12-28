@@ -1,7 +1,7 @@
 package pl.antycheat;
 
 public enum Check {
-    FLY, SPEED, NOFALL, JESUS, REACH, KILLAURA, AUTOCLICKER;
+    FLY, SPEED, NOFALL, JESUS, REACH, KILLAURA, AUTOCLICKER, HITBOX, WALL;
 
     public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
 
