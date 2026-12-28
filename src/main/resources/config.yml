@@ -13,4 +13,6 @@ checks:
 kick:
   enabled: true
   violations: 30
-max-cps: 20
+max-cps: 16
+# mosty nad przepascia tylko z kucaniem (shift)
+bridge-require-sneak: true

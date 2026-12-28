@@ -74,7 +74,7 @@ public class MoveListener implements Listener {
             if (d.speedBuffer > 20) {
                 plugin.flag(p, Check.SPEED, String.format("%.2f/tick", h));
                 d.speedBuffer = 12;
-                d.frozenUntil = System.currentTimeMillis() + 1000;
+                d.frozenUntil = System.currentTimeMillis() + 2000;
                 setback = true;
             }
         }
@@ -103,7 +103,7 @@ public class MoveListener implements Listener {
                     d.gravBuffer = 0;
                     plugin.flag(p, Check.FLY, "w powietrzu " + d.airTicks + " tickow");
                     d.flyBuffer = 0;
-                    d.frozenUntil = System.currentTimeMillis() + 5000;
+                    d.frozenUntil = System.currentTimeMillis() + 8000;
                     down = groundBelow(to);
                     setback = true;
                 }

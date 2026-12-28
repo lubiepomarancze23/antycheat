@@ -15,6 +15,7 @@ public class PlayerData {
     double vl;
     long frozenUntil;
     double lastDy;
+    long placeLockUntil;
     int gravBuffer, scaffoldBuffer, nukerBuffer;
     final ArrayDeque<Long> places = new ArrayDeque<>(), breaks = new ArrayDeque<>(), bridge = new ArrayDeque<>();
     final ArrayDeque<org.bukkit.util.BoundingBox> history = new ArrayDeque<>(); // pozycje z ostatnich tickow

@@ -23,7 +23,8 @@ public class BlockListener implements Listener {
         Player p = e.getPlayer();
         if (!plugin.active(p, Check.SCAFFOLD) || p.getGameMode() == GameMode.CREATIVE) return;
         PlayerData d = plugin.data(p);
-        if (System.currentTimeMillis() < d.frozenUntil) {
+        long now = System.currentTimeMillis();
+        if (now < d.frozenUntil || now < d.placeLockUntil) {
             e.setCancelled(true);
             return;
         }
@@ -35,12 +36,16 @@ public class BlockListener implements Listener {
         boolean bridging = underFeet && face != null && face.getModY() == 0;
         int bridgeRate = bridging ? perSecond(d.bridge) : 0;
         String reason = null;
+        boolean overGap = placed.getRelative(BlockFace.DOWN).isPassable();
         if (bridging && p.isSprinting()) reason = "budowanie w sprincie";
-        else if (bridgeRate > 7) reason = "za szybki most (" + bridgeRate + "/s)";
+        else if (bridging && overGap && !p.isSneaking()
+                && plugin.getConfig().getBoolean("bridge-require-sneak")) reason = "most bez kucania";
+        else if (bridging && p.getLocation().getPitch() < 60) reason = "most bez patrzenia w dol";
+        else if (bridgeRate > 5) reason = "za szybki most (" + bridgeRate + "/s)";
         else if (face != null && !faceVisible(p, against, face)) reason = "klika niewidoczna sciane bloku";
-        else if (rate > 14) reason = rate + " blokow na sekunde";
+        else if (rate > 12) reason = rate + " blokow na sekunde";
         else if (!looksAt(p, against, 0.1)) reason = "stawia bez patrzenia";
-        else if (underFeet && p.getLocation().getPitch() < 30) reason = "budowanie pod soba bez patrzenia w dol";
+        else if (underFeet && p.getLocation().getPitch() < 45) reason = "budowanie pod soba bez patrzenia w dol";
 
         if (reason == null) {
             d.scaffoldBuffer = Math.max(0, d.scaffoldBuffer - 1);
@@ -48,9 +53,10 @@ public class BlockListener implements Listener {
         }
         e.setCancelled(true);
         d.scaffoldBuffer = Math.min(8, d.scaffoldBuffer + 2);
-        if (d.scaffoldBuffer >= 4) {
+        if (d.scaffoldBuffer >= 4) { // druga wpadka z rzedu
             plugin.flag(p, Check.SCAFFOLD, reason);
-            d.frozenUntil = System.currentTimeMillis() + 2000; // nie moze isc ani stawiac
+            d.placeLockUntil = now + 8000; // 8 s bez stawiania blokow
+            d.frozenUntil = now + 3000;
         }
     }
 

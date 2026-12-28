@@ -82,7 +82,7 @@ public class CombatListener implements Listener {
             }
         }
         if (plugin.active(p, Check.HITBOX) && dist > 0.8) {
-            double margin = target instanceof Player ? 0.12 : 0.5; // moby nie maja historii
+            double margin = target instanceof Player ? 0.08 : 0.4; // moby nie maja historii
             Vector look = p.getEyeLocation().getDirection();
             double length = dist + 3.0;
             boolean hit = boxes.stream()
