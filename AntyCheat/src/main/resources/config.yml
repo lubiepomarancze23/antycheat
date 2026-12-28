@@ -1,0 +1,14 @@
+checks:
+  fly: true
+  speed: true
+  nofall: true
+  jesus: true
+  reach: true
+  killaura: true
+  autoclicker: true
+  hitbox: true
+  wall: true
+kick:
+  enabled: true
+  violations: 30
+max-cps: 20
